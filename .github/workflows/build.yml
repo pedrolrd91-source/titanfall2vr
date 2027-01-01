@@ -20,15 +20,19 @@ jobs:
         with:
           arch: x64
 
-      - name: Build plugin
+      - name: Install Ninja
+        run: python -m pip install ninja
+
+      - name: Configure
         shell: pwsh
-        run: |
-          ./tools/build.ps1
+        run: cmake -S plugin -B plugin/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile
+        run: cmake --build plugin/build --parallel
 
       - name: Upload DLL
         uses: actions/upload-artifact@v4
         with:
           name: Titanfall2VR-build
-          path: plugin/build/Release/titanfall2vr.dll
+          path: plugin/build/**/titanfall2vr.dll
           if-no-files-found: error
-
